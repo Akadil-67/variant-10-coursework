@@ -1,0 +1,74 @@
+openapi: 3.1.0
+info: {title: Async payments, version: "3.0"}
+paths:
+  /api/v3/orders:
+    post:
+      operationId: createV3Order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [item, quantity]
+              properties:
+                item: {type: string, minLength: 1, maxLength: 100}
+                quantity: {type: integer, minimum: 1, maximum: 1000000}
+      responses:
+        '201': {description: v3 order created}
+        '400': {$ref: '#/components/responses/Problem'}
+        '503': {$ref: '#/components/responses/Problem'}
+  /api/v3/orders/{id}/pay:
+    post:
+      operationId: submitV3Payment
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: integer, format: int64}}
+        - {in: header, name: Idempotency-Key, required: true, schema: {type: string, minLength: 1, maxLength: 128}}
+      responses:
+        '202':
+          description: Payment accepted or an existing operation returned
+          headers:
+            Location: {schema: {type: string}}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Payment'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '503': {$ref: '#/components/responses/Problem'}
+  /api/v3/payment-operations/{id}:
+    get:
+      operationId: getV3Payment
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Current payment operation
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Payment'}
+        '404': {$ref: '#/components/responses/Problem'}
+components:
+  responses:
+    Problem:
+      description: Request could not be processed
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [status, code]
+            properties:
+              status: {type: integer}
+              code: {type: string}
+              title: {type: string}
+              detail: {type: string}
+              type: {type: string}
+              instance: {type: string}
+  schemas:
+    Payment:
+      type: object
+      required: [operationId, orderId, status]
+      properties:
+        operationId: {type: string}
+        orderId: {type: integer, format: int64}
+        status: {type: string, enum: [PENDING, PROCESSING, SUCCEEDED, DECLINED, REVIEW_REQUIRED]}

@@ -1,0 +1,26 @@
+digraph Deployment {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.45", ranksep="0.60", fontname="Arial", fontsize=18, label="Variant 10 — Blue-Green deployment (external payment format change)", labelloc=t];
+  node [shape=box, style="rounded,filled", fillcolor="#eef4fb", color="#52677d", fontname="Arial", fontsize=11, margin="0.14,0.10"];
+  edge [color="#52677d", fontname="Arial", fontsize=9, arrowsize=0.8];
+
+  client [label="<<device>>\nClients\nAPI v1 / v2 / v3"];
+  lb [label="<<node>>\nLoad Balancer / API Gateway\nActive target: Blue OR Green", fillcolor="#fff4d6"];
+  blue [label="<<node>> BLUE — current\nOrder Service v0.x\nLegacy PaymentAdapter\nLegacy JSON format", fillcolor="#dceafe"];
+  green [label="<<node>> GREEN — candidate\nOrder Service v1.0\nLegacy + new PaymentAdapter\nDual-format mappers", fillcolor="#dcfce7"];
+  db [shape=cylinder, label="<<database>>\nShared compatible database\nSchema works with both versions", fillcolor="#f2eafa"];
+  provider [label="<<external node>>\nPayment provider\nOld + new format overlap required", fillcolor="#ffe7e7"];
+  checks [label="Smoke / contract checks\nerror rate, unknown status, p95\nRollback to Blue on threshold breach", fillcolor="#f4f4f5"];
+  release [label="Artifact registry\norders-v1.0.0.jar\npayment-v1.0.0.jar", fillcolor="#f4f4f5"];
+  client -> lb [label="HTTPS / REST"];
+  lb -> blue [label="before cutover: 100%"];
+  lb -> green [label="after cutover: 100%", style=dashed];
+  blue -> db [label="read/write"];
+  green -> db [label="read/write"];
+  blue -> provider [label="old JSON"];
+  green -> provider [label="new JSON; old supported during overlap"];
+  green -> checks [style=dotted, arrowhead=none];
+  checks -> lb [label="approve / rollback", style=dotted];
+  release -> green [label="deploy", style=dotted];
+  {rank=same; blue; green;}
+  {rank=same; db; provider; checks;}
+}
