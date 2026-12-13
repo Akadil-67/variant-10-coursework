@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           message="$(git show -s --format=%B HEAD)"
-          ./scripts/next-version.sh "$message"
+          bash scripts/next-version.sh "$message"
           echo "Commit message: $message"
 
       - name: Package version-labeled JAR artifacts
