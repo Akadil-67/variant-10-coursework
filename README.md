@@ -103,3 +103,6 @@ This shows 202, operation ID reuse and polling until SUCCEEDED. In Swagger choos
 - Есеп және қорғау сөзі: `docs/variant-10-architecture-ci-report.docx`
 
 GitHub Actions Maven verify, соңғы Conventional Commit хабарламасынан SemVer есептеу және нұсқасы көрсетілген JAR артефактілерін жүктеуді орындайды. CI тармағы мен Pull Request GitHub репозиторийіне push жасағаннан кейін ғана нақты іске қосылады. CD және трафик ауыстыруы осы практиканың жоспарлау деңгейінде қалады.
+
+## Variant 10 CI demo
+External payment format v2 is a breaking change, so SemVer must bump MAJOR.
